@@ -1,7 +1,3 @@
-/* Isi portofolio. Edit teks di sini, lalu muat ulang index.html.
-   photo dan cv.file menunjuk ke berkas di folder yang sama.
-   settings: accent 0-5 (Kobalt, Jingga, Hutan, Magenta, Ungu, Tinta), font: modern | editorial | teknis,
-   radius: tajam | sedang | bulat, show: true atau false per bagian. */
 window.PORTFOLIO_DATA = {
   "v": 1,
   "updated": "2026-11-24",
@@ -10,8 +6,13 @@ window.PORTFOLIO_DATA = {
     "role": "Frontend Developer",
     "tagline": "Mahasiswa Rekayasa Perangkat Lunak yang membangun antarmuka website dengan HTML, CSS, dan JavaScript.",
     "status": "Terbuka untuk pekerjaan baru",
-    "location": "Bogor, Indonesia",
     "photo": "photo.jpg"
+  },
+  "domisili": {
+    "kota": "Bogor",
+    "provinsi": "Jawa Barat",
+    "negara": "Indonesia",
+    "peta": true
   },
   "about": [
     "Saya mahasiswa aktif semester 5 di Politeknik Negeri Indramayu, program studi Rekayasa Perangkat Lunak. Saya berminat pada pemrograman web, memahami HTML, CSS, dan JavaScript, dan antusias mempelajari hal baru."
@@ -47,7 +48,16 @@ window.PORTFOLIO_DATA = {
       "role": "",
       "desc": "Katalog produk dengan keranjang belanja dan checkout lewat aplikasi maupun offline",
       "tags": "dart",
-      "link": "https://github.com/daffarafianf-sudo/mobile2_newbg.git",
+      "link": "https://github.com/daffarafianf-sudo/mobile-2.0.git",
+      "img": ""
+    },
+    {
+      "title": "Portofolio",
+      "year": "",
+      "role": "",
+      "desc": "Portofolio Daffa Rafian F",
+      "tags": "",
+      "link": "https://github.com/daffarafianf-sudo/portofolio",
       "img": ""
     }
   ],

@@ -54,6 +54,15 @@
     try { return new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d || ''; }
   }
 
+  /* ---------- domisili ---------- */
+  // profile.location tetap dibaca sebagai cadangan untuk data.js versi lama.
+  const domisili = (withCountry) => {
+    const d = state.domisili || {};
+    const parts = [d.kota, d.provinsi, withCountry ? d.negara : ''].map((x) => String(x || '').trim()).filter(Boolean);
+    return parts.join(', ') || String(state.profile.location || '');
+  };
+  const mapUrl = () => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(domisili(true));
+
   /* ---------- tema ---------- */
   function applyTheme() {
     const s = state.settings;
@@ -93,7 +102,7 @@
       ? `<img src="${esc(p.photo)}" alt="Foto ${esc(p.name || '')}">`
       : `<div class="mono-ph" aria-hidden="true">${esc(initials())}</div>`;
     return `<header class="hero" id="top"><div class="hero-main">
-      <div class="hero-meta">${T(p.status, 'span', 'chip')}${T(p.location, 'span', 'mono')}</div>
+      <div class="hero-meta">${T(p.status, 'span', 'chip')}${T(domisili(false) && 'Domisili ' + domisili(false), 'span', 'mono')}</div>
       ${T(p.name, 'h1', 'name')}${T(p.role, 'p', 'role')}${T(p.tagline, 'p', 'lead')}
       <div class="cta">${on('karya') ? '<a class="btn primary" href="#karya" data-go="karya">Lihat karya</a>' : ''}<button class="btn" type="button" data-act="cv-open">Lihat CV</button></div>
     </div><figure class="photo">${photo}</figure></header>`;
@@ -102,7 +111,8 @@
   function about() {
     const s = state;
     const paras = s.about.map((t) => `<p class="para">${esc(t)}</p>`).join('');
-    const facts = s.facts.length ? `<dl class="facts">${s.facts.map((f) => `<div class="fact"><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join('')}</dl>` : '';
+    const list = domisili(false) ? s.facts.concat({ k: 'Domisili', v: domisili(false) }) : s.facts;
+    const facts = list.length ? `<dl class="facts">${list.map((f) => `<div class="fact"><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join('')}</dl>` : '';
     const skills = s.skills.length ? `<div class="skills">${s.skills.map((g) => `<div><h4>${esc(g.group)}</h4>${chips(g.items)}</div>`).join('')}</div>` : '';
     return sec('tentang', 'Tentang', `<div class="stack">${paras}</div>${facts}${skills}`);
   }
@@ -153,7 +163,9 @@
         ? `<a class="val" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || l.url)} ↗</a>`
         : `<span class="val">${esc(l.label)} ${esc(l.url)}</span>`}<span></span></div>`;
     }).join('');
-    return sec('kontak', 'Kontak', `${T(c.cta, 'h2', 'big')}<div>${row('Email', c.email, 'email')}${row(c.phoneLabel || 'Telepon', c.phone, 'phone')}${links}</div>`);
+    const map = (state.domisili || {}).peta !== false ? `<a class="btn sm" href="${esc(mapUrl())}" target="_blank" rel="noopener noreferrer">Buka peta</a>` : '<span></span>';
+    const home = domisili(true) ? `<div class="crow"><span class="mono">Domisili</span><span class="val">${esc(domisili(true))}</span>${map}</div>` : '';
+    return sec('kontak', 'Kontak', `${T(c.cta, 'h2', 'big')}<div>${row('Email', c.email, 'email')}${row(c.phoneLabel || 'Telepon', c.phone, 'phone')}${home}${links}</div>`);
   }
 
   function foot() {
@@ -163,7 +175,7 @@
   /* ---------- CV ---------- */
   function cvBody() {
     const s = state, p = s.profile, c = s.contact;
-    const bits = [c.email, c.phone, p.location].filter(Boolean)
+    const bits = [c.email, c.phone, domisili(true)].filter(Boolean)
       .concat((c.links || []).filter((l) => isHttps(l.url)).map((l) => l.url.replace(/^https:\/\//, '').replace(/\/$/, '')));
     const exp = s.experience.map((x) => `<div class="cv-row"><div class="cv-p">${esc(x.period)}</div><div><strong>${esc(x.role)}</strong>${x.org ? `, ${esc(x.org)}` : ''}${x.desc ? `<p>${esc(x.desc)}</p>` : ''}</div></div>`).join('');
     const edu = s.education.map((x) => `<div class="cv-row"><div class="cv-p">${esc(x.period)}</div><div><strong>${esc(x.degree)}</strong>${x.school ? `, ${esc(x.school)}` : ''}${x.note ? `<p>${esc(x.note)}</p>` : ''}</div></div>`).join('');
@@ -176,7 +188,7 @@
 
   function cvText() {
     const s = state, p = s.profile, c = s.contact, L = [];
-    L.push(p.name || '', p.role || '', [c.email, c.phone, p.location].filter(Boolean).join(' | '), '');
+    L.push(p.name || '', p.role || '', [c.email, c.phone, domisili(true)].filter(Boolean).join(' | '), '');
     if (s.about[0]) L.push('PROFIL', s.about[0], '');
     if (s.experience.length) { L.push('PENGALAMAN'); s.experience.forEach((x) => L.push(`${x.period}  ${x.role}${x.org ? ', ' + x.org : ''}`)); L.push(''); }
     if (s.education.length) { L.push('PENDIDIKAN'); s.education.forEach((x) => { L.push(`${x.period}  ${x.degree}${x.school ? ', ' + x.school : ''}`); if (x.note) L.push('  ' + x.note); }); L.push(''); }
